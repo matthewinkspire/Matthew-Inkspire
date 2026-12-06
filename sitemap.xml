@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <!-- 1. Homepage -->
+  <url>
+    <loc>https://matthewinkspire.github.io/Matthew-Inkspire/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+
+  <!-- 2. Services -->
+  <url>
+    <loc>https://matthewinkspire.github.io/Matthew-Inkspire/services.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+
+  <!-- 3. FAQs -->
+  <url>
+    <loc>https://matthewinkspire.github.io/Matthew-Inkspire/FAQs.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+
+  <!-- 4. About Matthew -->
+  <url>
+    <loc>https://matthewinkspire.github.io/Matthew-Inkspire/about%20me.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+
+  <!-- 5. Contact -->
+  <url>
+    <loc>https://matthewinkspire.github.io/Matthew-Inkspire/contact%20me.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+
+</urlset>

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Sitemap Location
+Sitemap: https://matthewinkspire.github.io/Matthew-Inkspire/sitemap.xml
