@@ -311,8 +311,8 @@ document.addEventListener('DOMContentLoaded', () => {
             formStatus.innerHTML = `
               <strong>Submission Error:</strong> ${serviceErrorMessage}<br>
               You can also email your project details directly to 
-              <a href="mailto:matthewinkspire@gmail.com" style="text-decoration: underline; font-weight: 700; color: inherit;">
-                matthewinkspire@gmail.com
+              <a href="mailto:matthew.inkspire0@gmail.com" style="text-decoration: underline; font-weight: 700; color: inherit;">
+                matthew.inkspire0@gmail.com
               </a>.
             `;
             formStatus.style.display = 'block';
@@ -325,8 +325,8 @@ document.addEventListener('DOMContentLoaded', () => {
           formStatus.innerHTML = `
             <strong>Network Error:</strong> Unable to connect to the submission server.<br>
             Please check your internet connection or email Matthew directly at 
-            <a href="mailto:matthewinkspire@gmail.com" style="text-decoration: underline; font-weight: 700; color: inherit;">
-              matthewinkspire@gmail.com
+            <a href="mailto:matthew.inkspire0@gmail.com" style="text-decoration: underline; font-weight: 700; color: inherit;">
+              matthew.inkspire0@gmail.com
             </a>.
           `;
           formStatus.style.display = 'block';
