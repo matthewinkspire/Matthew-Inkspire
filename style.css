@@ -16,15 +16,15 @@
   /* Color Tokens */
   --color-teal-dark: #00080a;
   --color-teal: #00090c;
-  --color-teal-mid: #01080a;
-  --color-teal-light: #01080a;
+  --color-teal-mid: #00090c;
+  --color-teal-light: #00090c;
   --color-coral: #f00f0f;
   --color-coral-hover: #d61010;
-  --color-coral-subtle: rgba(169, 54, 53, 0.12);
+  --color-coral-subtle: rgba(240, 15, 15, 0.10);
   --color-ivory: #EEEEEE;
   --color-ivory-dark: #dedede;
-  --color-black: #171B1C;
-  --color-black-pure: #0d0f10;
+  --color-black: #00090c;
+  --color-black-pure: #00090c;
   --color-white: #FFFFFF;
   --color-white-translucent: rgba(255, 255, 255, 0.7);
   --color-white-muted: rgba(255, 255, 255, 0.5);

@@ -1,31 +1,40 @@
 /**
  * ==========================================================================
  * MATTHEW INKSPIRE | CLIENT-SIDE ENGINE (script.js)
- * High-performance, vanilla JavaScript interactions and animation system.
- * Zero external libraries or frameworks.
+ * Website interactions, accessibility and inquiry form handling.
+ * Vanilla JavaScript. No external libraries or frameworks.
  * ==========================================================================
  */
 
 'use strict';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Accessibility & Motion Preferences Check
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. ACCESSIBILITY & MOTION PREFERENCES
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+
 
   // --------------------------------------------------------------------------
   // 2. STICKY HEADER & SCROLL BEHAVIOR
   // --------------------------------------------------------------------------
+
   const siteHeader = document.getElementById('site-header');
   let ticking = false;
 
   const updateHeaderOnScroll = () => {
-    if (!siteHeader) return;
-    
+    if (!siteHeader) {
+      ticking = false;
+      return;
+    }
+
     if (window.scrollY > 40) {
       siteHeader.classList.add('is-scrolled');
     } else {
       siteHeader.classList.remove('is-scrolled');
     }
+
     ticking = false;
   };
 
@@ -35,39 +44,51 @@ document.addEventListener('DOMContentLoaded', () => {
       ticking = true;
     }
   }, { passive: true });
-  
-  // Initial run on page load
+
+  // Initial header check on page load
   updateHeaderOnScroll();
+
 
   // --------------------------------------------------------------------------
   // 3. RESPONSIVE MOBILE NAVIGATION DRAWER
   // --------------------------------------------------------------------------
+
   const mobileToggle = document.getElementById('mobile-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
   const mobileLinks = document.querySelectorAll('.mobile-nav-link');
 
   const openMobileMenu = () => {
     if (!mobileToggle || !mobileMenu) return;
+
     mobileToggle.classList.add('is-active');
     mobileToggle.setAttribute('aria-expanded', 'true');
+
     mobileMenu.classList.add('is-open');
     mobileMenu.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden'; // Prevent background scrolling
+
+    document.body.style.overflow = 'hidden';
   };
 
   const closeMobileMenu = () => {
     if (!mobileToggle || !mobileMenu) return;
+
     mobileToggle.classList.remove('is-active');
     mobileToggle.setAttribute('aria-expanded', 'false');
+
     mobileMenu.classList.remove('is-open');
     mobileMenu.setAttribute('aria-hidden', 'true');
+
     document.body.style.overflow = '';
   };
 
   if (mobileToggle && mobileMenu) {
+
     mobileToggle.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isExpanded = mobileToggle.getAttribute('aria-expanded') === 'true';
+
+      const isExpanded =
+        mobileToggle.getAttribute('aria-expanded') === 'true';
+
       if (isExpanded) {
         closeMobileMenu();
       } else {
@@ -75,292 +96,575 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Close when clicking any mobile navigation link
+    // Close the drawer when a navigation link is selected
     mobileLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        closeMobileMenu();
-      });
+      link.addEventListener('click', closeMobileMenu);
     });
 
-    // Close mobile menu on Escape key press
+    // Close the drawer with the Escape key
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
+      if (
+        e.key === 'Escape' &&
+        mobileMenu.classList.contains('is-open')
+      ) {
         closeMobileMenu();
         mobileToggle.focus();
       }
     });
 
-    // Close when clicking outside of the drawer
+    // Close the drawer when clicking outside it
     document.addEventListener('click', (e) => {
-      if (mobileMenu.classList.contains('is-open') && 
-          !mobileMenu.contains(e.target) && 
-          !mobileToggle.contains(e.target)) {
+      if (
+        mobileMenu.classList.contains('is-open') &&
+        !mobileMenu.contains(e.target) &&
+        !mobileToggle.contains(e.target)
+      ) {
         closeMobileMenu();
       }
     });
   }
 
+
   // --------------------------------------------------------------------------
   // 4. ACTIVE NAVIGATION STATE HIGHLIGHTER
   // --------------------------------------------------------------------------
+
   const currentPath = window.location.pathname;
-  const pageFilename = decodeURIComponent(currentPath.substring(currentPath.lastIndexOf('/') + 1)) || 'index.html';
-  
-  const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
+
+  const pageFilename = decodeURIComponent(
+    currentPath.substring(currentPath.lastIndexOf('/') + 1)
+  ) || 'index.html';
+
+  const navLinks = document.querySelectorAll(
+    '.nav-link, .mobile-nav-link'
+  );
+
   navLinks.forEach(link => {
-    const href = decodeURIComponent(link.getAttribute('href') || '');
-    if (href === pageFilename || (pageFilename === '' && href === 'index.html')) {
+    const href = decodeURIComponent(
+      link.getAttribute('href') || ''
+    );
+
+    if (
+      href === pageFilename ||
+      (pageFilename === '' && href === 'index.html')
+    ) {
       link.classList.add('active');
       link.setAttribute('aria-current', 'page');
-    } else if (link.getAttribute('aria-current') === 'page' && href !== pageFilename) {
+    } else if (
+      link.getAttribute('aria-current') === 'page' &&
+      href !== pageFilename
+    ) {
       link.classList.remove('active');
       link.removeAttribute('aria-current');
     }
   });
 
+
   // --------------------------------------------------------------------------
-  // 5. SCROLL-TRIGGERED REVEAL ANIMATIONS (INTERSECTION OBSERVER)
+  // 5. SCROLL-TRIGGERED REVEAL ANIMATIONS
   // --------------------------------------------------------------------------
+
   const revealElements = document.querySelectorAll('[data-reveal]');
 
-  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-    // If user prefers reduced motion or browser doesn't support observer, reveal instantly
-    revealElements.forEach(el => el.classList.add('is-revealed'));
-  } else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-          observer.unobserve(entry.target); // Reveal once
-        }
-      });
-    }, {
-      root: null,
-      threshold: 0.12,
-      rootMargin: '0px 0px -40px 0px'
+  if (
+    prefersReducedMotion ||
+    !('IntersectionObserver' in window)
+  ) {
+
+    // Reveal elements immediately when motion is reduced
+    // or IntersectionObserver is unavailable.
+    revealElements.forEach(element => {
+      element.classList.add('is-revealed');
     });
 
-    revealElements.forEach(el => revealObserver.observe(el));
+  } else {
+
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-revealed');
+            observer.unobserve(entry.target);
+          }
+        });
+
+      },
+      {
+        root: null,
+        threshold: 0.12,
+        rootMargin: '0px 0px -40px 0px'
+      }
+    );
+
+    revealElements.forEach(element => {
+      revealObserver.observe(element);
+    });
   }
 
+
   // --------------------------------------------------------------------------
-  // 6. ACCESSIBLE FAQ ACCORDION COMPONENT
+  // 6. ACCESSIBLE FAQ ACCORDION
   // --------------------------------------------------------------------------
+
   const faqButtons = document.querySelectorAll('.faq-question');
 
   faqButtons.forEach(button => {
+
     button.addEventListener('click', () => {
+
       const parentItem = button.closest('.faq-item');
       const answerPanel = button.nextElementSibling;
-      const isExpanded = button.getAttribute('aria-expanded') === 'true';
 
-      // Toggle state of clicked accordion
+      // Stop if the expected FAQ structure is missing
+      if (!parentItem || !answerPanel) return;
+
+      const isExpanded =
+        button.getAttribute('aria-expanded') === 'true';
+
       if (isExpanded) {
+
+        // Close the answer
         button.setAttribute('aria-expanded', 'false');
+
         parentItem.classList.remove('is-open');
+
         answerPanel.style.maxHeight = '0px';
+
         setTimeout(() => {
           if (!parentItem.classList.contains('is-open')) {
             answerPanel.setAttribute('hidden', '');
           }
         }, 300);
+
       } else {
+
+        // Open the answer
         button.setAttribute('aria-expanded', 'true');
+
         parentItem.classList.add('is-open');
+
         answerPanel.removeAttribute('hidden');
-        answerPanel.style.maxHeight = `${answerPanel.scrollHeight}px`;
+
+        answerPanel.style.maxHeight =
+          `${answerPanel.scrollHeight}px`;
       }
+
     });
+
   });
 
+
   // --------------------------------------------------------------------------
-  // 7. BACK-TO-TOP BUTTON SMOOTH SCROLL
+  // 7. BACK-TO-TOP BUTTON
   // --------------------------------------------------------------------------
+
   const backToTopBtn = document.getElementById('back-to-top');
+
   if (backToTopBtn) {
+
     backToTopBtn.addEventListener('click', (e) => {
+
       e.preventDefault();
+
       window.scrollTo({
         top: 0,
         behavior: prefersReducedMotion ? 'auto' : 'smooth'
       });
+
     });
+
   }
+
 
   // --------------------------------------------------------------------------
   // 8. DYNAMIC COPYRIGHT YEAR
   // --------------------------------------------------------------------------
+
   const yearElement = document.getElementById('current-year');
+
   if (yearElement) {
     yearElement.textContent = new Date().getFullYear();
   }
 
+
   // --------------------------------------------------------------------------
-  // 9. FORMSPREE AJAX INQUIRY SUBMISSION WITH CLIENT-SIDE VALIDATION
+  // 9. FORMSPREE INQUIRY FORM
+  // VALIDATION, AJAX SUBMISSION & FEEDBACK
   // --------------------------------------------------------------------------
-  const contactForm = document.getElementById('formspree-inquiry-form') || document.getElementById('inquiry-form');
+
+  const contactForm =
+    document.getElementById('formspree-inquiry-form') ||
+    document.getElementById('inquiry-form');
+
   const formStatus = document.getElementById('form-status');
 
+  const fallbackEmail = 'matthew@matthewinkspire.com';
+
+
+  // Reusable function for displaying form messages safely
+  const showFormMessage = (type, heading, message, includeEmail = false, emphasis = null) => {
+
+    if (!formStatus) return;
+
+    formStatus.className = `form-status status-${type}`;
+
+    formStatus.replaceChildren();
+
+    const headingElement = document.createElement('strong');
+    headingElement.textContent = heading;
+
+    const messageElement = document.createElement('p');
+    if (emphasis) {
+  const nameBold = document.createElement('strong');
+  nameBold.textContent = emphasis.name;
+
+  const emailBold = document.createElement('strong');
+  emailBold.textContent = emphasis.email;
+
+  messageElement.append(
+    'Thank you, ',
+    nameBold,
+    ". Your inquiry has been submitted successfully. We'll review your project and get back to you at ",
+    emailBold,
+    '.'
+  );
+} else {
+  messageElement.textContent = message;
+}
+
+    formStatus.appendChild(headingElement);
+    formStatus.appendChild(messageElement);
+
+    if (includeEmail) {
+
+      const fallbackText = document.createElement('p');
+      fallbackText.textContent =
+        'You can also send your project inquiry directly to ';
+
+      const emailLink = document.createElement('a');
+
+      emailLink.href = `mailto:${fallbackEmail}`;
+      emailLink.textContent = fallbackEmail;
+
+      emailLink.style.textDecoration = 'underline';
+      emailLink.style.fontWeight = '700';
+      emailLink.style.color = 'inherit';
+
+      fallbackText.appendChild(emailLink);
+      fallbackText.appendChild(document.createTextNode('.'));
+
+      formStatus.appendChild(fallbackText);
+    }
+
+    formStatus.style.display = 'block';
+  };
+
+
   if (contactForm) {
+
     contactForm.addEventListener('submit', async (e) => {
+
       e.preventDefault();
 
-      // Reset feedback container
+
+      // Reset previous feedback
       if (formStatus) {
         formStatus.className = 'form-status';
         formStatus.style.display = 'none';
-        formStatus.textContent = '';
+        formStatus.replaceChildren();
       }
 
-      // Collect form field elements
+
+      // Collect form fields
       const nameInput = document.getElementById('full-name');
+
       const emailInput = document.getElementById('email-address');
+
       const genreInput = document.getElementById('book-genre');
+
       const serviceSelect = document.getElementById('service-type');
+
       const detailsInput = document.getElementById('project-description');
 
-      // Validation flags
-      let isValid = true;
+
+      // ----------------------------------------------------------------------
+      // FORM VALIDATION
+      // ----------------------------------------------------------------------
+
       let errorMessage = '';
+      let invalidField = null;
 
-      // Validate Full Name
-      if (!nameInput || nameInput.value.trim().length < 2) {
-        isValid = false;
+
+      // Validate full name
+      if (
+        !nameInput ||
+        nameInput.value.trim().length < 2
+      ) {
+
         errorMessage = 'Please provide your full name.';
-        nameInput?.focus();
-      }
-      // Validate Email Address
-      else if (!emailInput || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim())) {
-        isValid = false;
-        errorMessage = 'Please provide a valid email address so Matthew can reply to you.';
-        emailInput?.focus();
-      }
-      // Validate Genre
-      else if (!genreInput || genreInput.value.trim().length < 2) {
-        isValid = false;
-        errorMessage = 'Please mention your book genre or literary category.';
-        genreInput?.focus();
-      }
-      // Validate Service Selection
-      else if (!serviceSelect || serviceSelect.value === '') {
-        isValid = false;
-        errorMessage = 'Please choose a primary service or package requirement.';
-        serviceSelect?.focus();
-      }
-      // Validate Project Description (minimum 20 characters)
-      else if (!detailsInput || detailsInput.value.trim().length < 20) {
-        isValid = false;
-        errorMessage = 'Please provide a brief description of your project (minimum 20 characters).';
-        detailsInput?.focus();
+        invalidField = nameInput;
+
       }
 
-      // If client-side validation fails, show error and stop
-      if (!isValid) {
-        if (formStatus) {
-          formStatus.className = 'form-status status-error';
-          formStatus.textContent = errorMessage;
-          formStatus.style.display = 'block';
+
+      // Validate email address
+      else if (
+        !emailInput ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+          emailInput.value.trim()
+        )
+      ) {
+
+        errorMessage =
+          'Please provide a valid email address so we can reply to you.';
+
+        invalidField = emailInput;
+
+      }
+
+
+      // Validate book genre
+      else if (
+        !genreInput ||
+        genreInput.value.trim().length < 2
+      ) {
+
+        errorMessage =
+          'Please mention your book genre or literary category.';
+
+        invalidField = genreInput;
+
+      }
+
+
+      // Validate selected service
+      else if (
+        !serviceSelect ||
+        serviceSelect.value.trim() === ''
+      ) {
+
+        errorMessage =
+          "Please select the service you're interested in.";
+
+        invalidField = serviceSelect;
+
+      }
+
+
+      // Validate project description
+      else if (
+        !detailsInput ||
+        detailsInput.value.trim().length < 20
+      ) {
+
+        errorMessage =
+          'Please provide a brief description of your project (at least 20 characters).';
+
+        invalidField = detailsInput;
+
+      }
+
+
+      // Display validation error and stop submission
+      if (errorMessage) {
+
+        showFormMessage(
+          'error',
+          'Please Check Your Inquiry',
+          errorMessage
+        );
+
+        if (invalidField) {
+          invalidField.focus();
         }
+
         return;
       }
 
-      // Submit form via AJAX to Formspree endpoint
-      const submitBtn = contactForm.querySelector('button[type="submit"]');
-      const originalBtnHTML = submitBtn ? submitBtn.innerHTML : '';
 
+      // ----------------------------------------------------------------------
+      // PREPARE FORM SUBMISSION
+      // ----------------------------------------------------------------------
+
+      const submitBtn = contactForm.querySelector(
+        'button[type="submit"]'
+      );
+
+      const originalBtnHTML = submitBtn
+        ? submitBtn.innerHTML
+        : '';
+
+      // Store these before resetting the form
+      const submittedName = nameInput.value.trim();
+
+      const submittedEmail = emailInput.value.trim();
+
+
+      // Prevent repeated submissions while processing
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Sending Your Inquiry...</span>';
+        submitBtn.innerHTML =
+          '<span>Sending Your Inquiry...</span>';
       }
 
       const formData = new FormData(contactForm);
 
+
+      // ----------------------------------------------------------------------
+      // SEND INQUIRY TO FORMSPREE
+      // ----------------------------------------------------------------------
+
       try {
+
         const response = await fetch(contactForm.action, {
+
           method: 'POST',
+
           body: formData,
+
           headers: {
             'Accept': 'application/json'
           }
+
         });
 
+
+        // --------------------------------------------------------------------
+        // SUCCESSFUL SUBMISSION
+        // --------------------------------------------------------------------
+
         if (response.ok) {
-          // Success Feedback
-          if (formStatus) {
-            formStatus.className = 'form-status status-success';
-            formStatus.innerHTML = `
-              <strong>Inquiry Received Successfully!</strong><br>
-              Thank you, <strong>${nameInput.value.trim()}</strong>. Your manuscript details have been delivered to Matthew. 
-              He will personally review your project and reply to <strong>${emailInput.value.trim()}</strong> promptly.
-            `;
-            formStatus.style.display = 'block';
-          }
 
-          // Reset the form fields
+          showFormMessage(
+            'success',
+            'Inquiry Submitted Successfully!',
+            '',
+            false,
+            {
+            name: submittedName,
+            email: submittedEmail
+            }
+          );
+
+          // Clear the form after successful submission
           contactForm.reset();
-        } else {
-          // Formspree returned an error response
-          const responseData = await response.json();
-          let serviceErrorMessage = 'There was a problem submitting your form. Please try again.';
-          if (responseData && responseData.errors && responseData.errors.length > 0) {
-            serviceErrorMessage = responseData.errors.map(err => err.message).join(', ');
+
+        }
+
+
+        // --------------------------------------------------------------------
+        // FORMSPREE RETURNED AN ERROR
+        // --------------------------------------------------------------------
+
+        else {
+
+          let serviceErrorMessage =
+            'There was a problem submitting your inquiry. Please try again.';
+
+          // Some server responses may not contain valid JSON
+          try {
+
+            const responseData = await response.json();
+
+            if (
+              responseData &&
+              Array.isArray(responseData.errors) &&
+              responseData.errors.length > 0
+            ) {
+
+              serviceErrorMessage = responseData.errors
+                .map(error => error.message)
+                .filter(Boolean)
+                .join(', ');
+
+            }
+
+          } catch (parseError) {
+
+            // Keep the general error message if JSON parsing fails
           }
 
-          if (formStatus) {
-            formStatus.className = 'form-status status-error';
-            formStatus.innerHTML = `
-              <strong>Submission Error:</strong> ${serviceErrorMessage}<br>
-              You can also email your project details directly to 
-              <a href="mailto:matthew.inkspire0@gmail.com" style="text-decoration: underline; font-weight: 700; color: inherit;">
-                matthew.inkspire0@gmail.com
-              </a>.
-            `;
-            formStatus.style.display = 'block';
-          }
+
+          showFormMessage(
+            'error',
+            'Submission Error',
+            serviceErrorMessage,
+            true
+          );
+
         }
+
+
       } catch (networkError) {
-        // Network or connection failure
-        if (formStatus) {
-          formStatus.className = 'form-status status-error';
-          formStatus.innerHTML = `
-            <strong>Network Error:</strong> Unable to connect to the submission server.<br>
-            Please check your internet connection or email Matthew directly at 
-            <a href="mailto:matthew.inkspire0@gmail.com" style="text-decoration: underline; font-weight: 700; color: inherit;">
-              matthew.inkspire0@gmail.com
-            </a>.
-          `;
-          formStatus.style.display = 'block';
-        }
+
+        // --------------------------------------------------------------------
+        // NETWORK OR CONNECTION FAILURE
+        // --------------------------------------------------------------------
+
+        showFormMessage(
+          'error',
+          'Connection Error',
+          'We could not connect to the inquiry submission service. Please check your internet connection and try again.',
+          true
+        );
+
       } finally {
-        // Restore submit button
+
+        // --------------------------------------------------------------------
+        // RESTORE SUBMIT BUTTON
+        // --------------------------------------------------------------------
+
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.innerHTML = originalBtnHTML;
         }
+
       }
+
     });
+
   }
+
 
   // --------------------------------------------------------------------------
   // 10. SMOOTH INTERNAL HASH NAVIGATION
   // --------------------------------------------------------------------------
+
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+
     anchor.addEventListener('click', function(e) {
+
       const targetId = this.getAttribute('href');
-      if (targetId === '#') return;
-      
+
+      if (!targetId || targetId === '#') return;
+
       const targetElement = document.querySelector(targetId);
+
       if (targetElement) {
+
         e.preventDefault();
+
         const headerOffset = 80;
-        const elementPosition = targetElement.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+        const elementPosition =
+          targetElement.getBoundingClientRect().top;
+
+        const offsetPosition =
+          elementPosition + window.pageYOffset - headerOffset;
 
         window.scrollTo({
+
           top: offsetPosition,
+
           behavior: prefersReducedMotion ? 'auto' : 'smooth'
+
         });
+
       }
+
     });
+
   });
+
 });
